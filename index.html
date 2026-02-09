@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sean Richardson — AI Automation & Full-Stack Developer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --surface: #111113;
+            --surface-hover: #1a1a1d;
+            --border: #222225;
+            --text: #ededef;
+            --text-muted: #8a8a8e;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --green: #22c55e;
+            --green-glow: rgba(34, 197, 94, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 48px;
+            animation: fadeUp 0.6s ease;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: var(--green-glow);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--green);
+            margin-bottom: 20px;
+            letter-spacing: 0.02em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .name {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .title {
+            font-size: 18px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .contact-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .contact-row a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .contact-row a:hover { opacity: 0.8; }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .contact-icon {
+            width: 14px;
+            height: 14px;
+            opacity: 0.5;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 40px;
+            animation: fadeUp 0.6s ease backwards;
+        }
+
+        .section:nth-child(2) { animation-delay: 0.1s; }
+        .section:nth-child(3) { animation-delay: 0.15s; }
+        .section:nth-child(4) { animation-delay: 0.2s; }
+        .section:nth-child(5) { animation-delay: 0.25s; }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .summary-text {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 640px;
+        }
+
+        /* Skills */
+        .skill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .skill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .skill-card:hover {
+            border-color: rgba(59,130,246,0.3);
+            background: var(--surface-hover);
+        }
+
+        .skill-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .skill-card-items {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Projects */
+        .project {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+            transition: all 0.25s;
+            cursor: default;
+        }
+
+        .project:hover {
+            border-color: rgba(59,130,246,0.3);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .project-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .project-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            margin-left: 16px;
+        }
+
+        .project-bullets {
+            list-style: none;
+            padding: 0;
+        }
+
+        .project-bullets li {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 3px 0;
+            padding-left: 16px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .project-bullets li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .project-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(59,130,246,0.15);
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            margin-right: 6px;
+            margin-top: 8px;
+        }
+
+        /* Approach */
+        .approach-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            padding: 20px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .container { padding: 40px 16px; }
+            .name { font-size: 32px; }
+            .skill-grid { grid-template-columns: 1fr; }
+            .project-header { flex-direction: column; gap: 4px; }
+            .project-date { margin-left: 0; }
+        }
+
+        /* Print */
+        @media print {
+            body { background: white; color: #111; }
+            .noise, .glow-orb { display: none; }
+            .project, .skill-card, .approach-text { 
+                background: white; 
+                border-color: #ddd;
+                box-shadow: none;
+            }
+            .section-label { color: #333; }
+            .project-bullets li::before { color: #333; }
+            .status-badge { background: #f0fdf4; color: #166534; }
+        }
+    </style>
+</head>
+<body>
+    <div class="noise"></div>
+    <div class="glow-orb"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Available for work
+            </div>
+            <h1 class="name">Sean Richardson</h1>
+            <p class="title">AI Automation & Full-Stack Developer</p>
+            <div class="contact-row">
+                <span class="contact-item">📍 Southern California</span>
+                <span class="contact-item">✉️ <a href="mailto:seandrives009@gmail.com">seandrives009@gmail.com</a></span>
+            </div>
+        </header>
+
+        <div class="section">
+            <div class="section-label">About</div>
+            <p class="summary-text">
+                Freelance developer and AI automation specialist. I build autonomous agent systems, sales automation pipelines, and full-stack web solutions. Currently running an AI-powered freelance operation handling everything from web development and site diagnostics to automated outreach and video production.
+            </p>
+        </div>
+
+        <div class="section">
+            <div class="section-label">Technical Skills</div>
+            <div class="skill-grid">
+                <div class="skill-card">
+                    <div class="skill-card-title">AI & Automation</div>
+                    <div class="skill-card-items">LLM agent orchestration (Claude, GPT), n8n workflows, custom AI agent deployment, browser automation, outreach systems, lead qualification</div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-card-title">Web Development</div>
+                    <div class="skill-card-items">HTML/CSS/JS, React, Next.js, WordPress/WooCommerce, Shopify, Tailwind CSS, responsive design, GitHub Pages</div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-card-title">Tools & Platforms</div>
+                    <div class="skill-card-items">Node.js, Python, Git/GitHub, Stripe, Supabase, Vercel, Docker, REST APIs, webhooks, CRM integrations</div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-card-title">Design & Media</div>
+                    <div class="skill-card-items">UI/UX design, brand identity, Remotion video generation, ElevenLabs TTS, image generation pipelines</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-label">Recent Projects</div>
+
+            <div class="project">
+                <div class="project-header">
+                    <span class="project-name">AI Agent Operations System</span>
+                    <span class="project-date">Jan – Feb 2025</span>
+                </div>
+                <ul class="project-bullets">
+                    <li>Deployed autonomous AI agent handling multi-platform messaging, scheduling, and workflow management</li>
+                    <li>Built custom browser automation for outreach, lead generation, and client communication</li>
+                    <li>Integrated email, messaging, and CRM workflows into unified automation pipeline</li>
+                    <li>Implemented memory systems, cron scheduling, and proactive monitoring</li>
+                </ul>
+                <span class="project-tag">Claude</span>
+                <span class="project-tag">n8n</span>
+                <span class="project-tag">Python</span>
+                <span class="project-tag">APIs</span>
+            </div>
+
+            <div class="project">
+                <div class="project-header">
+                    <span class="project-name">WooCommerce Performance Fix</span>
+                    <span class="project-date">Feb 2025</span>
+                </div>
+                <ul class="project-bullets">
+                    <li>Client site hitting 100% CPU with 503 errors on low-traffic WooCommerce store</li>
+                    <li>Diagnosed bloated sessions table (29MB, 45% of total DB) as root cause</li>
+                    <li>Cleared sessions, transients, template cache, ran DB migration (10.4.3 → 10.5.0)</li>
+                    <li>Result: CPU spikes eliminated, wp-admin fully responsive</li>
+                </ul>
+                <span class="project-tag">WordPress</span>
+                <span class="project-tag">WooCommerce</span>
+                <span class="project-tag">MySQL</span>
+            </div>
+
+            <div class="project">
+                <div class="project-header">
+                    <span class="project-name">Crypto Casino Leaderboard</span>
+                    <span class="project-date">Feb 2025</span>
+                </div>
+                <ul class="project-bullets">
+                    <li>Built 3 complete design concepts for crypto casino affiliate leaderboard</li>
+                    <li>Animated counters, live ticker, sortable table, prize charts, countdown timer</li>
+                    <li>Researched brand identity via X profile and competitor analysis to match palette</li>
+                    <li>Deployed all variants as live demos to GitHub Pages</li>
+                </ul>
+                <span class="project-tag">HTML/CSS/JS</span>
+                <span class="project-tag">UI Design</span>
+                <span class="project-tag">GitHub Pages</span>
+            </div>
+
+            <div class="project">
+                <div class="project-header">
+                    <span class="project-name">Automated Outreach System</span>
+                    <span class="project-date">Jan – Feb 2025</span>
+                </div>
+                <ul class="project-bullets">
+                    <li>Built Reddit gig scanning and automated bidding pipeline</li>
+                    <li>Automated DM sending via browser automation with URL-prefill method</li>
+                    <li>Created email outreach pipelines using CLI tools and templates</li>
+                    <li>Managed 20+ simultaneous client conversations across platforms</li>
+                </ul>
+                <span class="project-tag">Automation</span>
+                <span class="project-tag">Node.js</span>
+                <span class="project-tag">Browser</span>
+            </div>
+
+            <div class="project">
+                <div class="project-header">
+                    <span class="project-name">Video Templates & Graphic Design</span>
+                    <span class="project-date">Jan 2025</span>
+                </div>
+                <ul class="project-bullets">
+                    <li>Built configurable business promo templates using Remotion (30s/60s)</li>
+                    <li>Integrated ElevenLabs for AI voiceover generation</li>
+                    <li>Logo design, brand identity work, and UI marketing assets</li>
+                </ul>
+                <span class="project-tag">Remotion</span>
+                <span class="project-tag">ElevenLabs</span>
+                <span class="project-tag">Design</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-label">Approach</div>
+            <div class="approach-text">
+                I use AI tools as force multipliers, not replacements. Every project combines hands-on technical work with AI-assisted automation to deliver faster and at higher quality. I'm available to start immediately and comfortable working asynchronously across time zones.
+            </div>
+        </div>
+
+        <div class="footer">
+            Sean Richardson · Southern California · Available immediately
+        </div>
+    </div>
+</body>
+</html>
